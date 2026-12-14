@@ -29,7 +29,7 @@ Nodes share the same image but operate independently — failure in one does not
 **Prerequisites:** Docker Desktop installed and running.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/docker-demo.git
+git clone https://github.com/infinite-oreo/docker-demo.git
 cd docker-demo
 docker-compose up --build
 ```
