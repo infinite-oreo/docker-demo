@@ -5,7 +5,8 @@
 [PROTOCOL]: 变更时更新此头部，然后检查上级 CLAUDE.md 是否需要同步
 """
 from flask import Flask, jsonify
-import os, time
+import os
+import time
 
 app = Flask(__name__)
 NODE_ID = os.environ.get("NODE_ID", "node-1")
