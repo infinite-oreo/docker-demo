@@ -74,7 +74,8 @@ The service can also be deployed to a Kubernetes cluster using the manifests in 
 # Start local cluster
 minikube start
 
-# Load image into minikube
+# Build the image and load it into minikube
+docker build -t health-node:latest .
 minikube image load health-node:latest
 
 # Deploy
@@ -88,11 +89,30 @@ kubectl get pods
 minikube service health-node --url
 ```
 
+### Fault injection: isolate, then restart
+
+Both probes call `/health`, which returns 503 after `POST /fail`.
+
+| Probe | Settings | Effect on failure |
+|---|---|---|
+| `readinessProbe` | every 2s, 1 failure | Pod is removed from the Service (isolation) |
+| `livenessProbe` | every 5s, 3 failures | Container is restarted (recovery) |
+
+Pick a pod name from `kubectl get pods`, then:
+
+```bash
+kubectl exec <pod-name> -- python -c "import urllib.request as u; u.urlopen(u.Request('http://localhost:8080/fail', method='POST'))"
+kubectl get pods -w
+```
+
+The pod goes `0/1` (isolated), its `RESTARTS` count increases, and it returns to `1/1`.
+
 ### What Kubernetes adds over docker-compose
 
 | Feature | docker-compose | Kubernetes |
 |---|---|---|
 | Multi-node | ✅ Manual config | ✅ Auto via replicas |
 | Auto-restart | ❌ | ✅ Always restarts failed pods |
+| Fault isolation | ❌ | ✅ readinessProbe |
 | Load balancing | ❌ | ✅ Service distributes traffic |
 | Node identity | Manual env var | ✅ Auto from Pod metadata |
